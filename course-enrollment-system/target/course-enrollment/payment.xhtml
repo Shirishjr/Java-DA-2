@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+<h:head>
+    <title>Payment</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
+        h1 { color: #333; text-align: center; }
+        .payment-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .summary-box {
+            background: #e8f4f8;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+        }
+        .total {
+            font-size: 24px;
+            font-weight: bold;
+            color: #27ae60;
+            border-top: 2px solid #ddd;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+        .form-group { margin-bottom: 20px; }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .card-row {
+            display: flex;
+            gap: 15px;
+        }
+        .card-row .form-group { flex: 1; }
+        .error { color: #e74c3c; font-size: 14px; margin-top: 5px; display: block; }
+        .button-group { display: flex; gap: 10px; margin-top: 30px; }
+        .pay-btn, .cancel-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .pay-btn {
+            background-color: #27ae60;
+            color: white;
+        }
+        .pay-btn:hover { background-color: #229954; }
+        .cancel-btn {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .cancel-btn:hover { background-color: #c0392b; }
+    </style>
+</h:head>
+<h:body>
+    <div class="payment-container">
+        <h1>Payment Details</h1>
+
+        <h:panelGroup rendered="#{registrationBean.currentEnrollment != null}">
+            <div class="summary-box">
+                <h3>Order Summary</h3>
+                <div class="summary-row">
+                    <span>Course:</span>
+                    <span><h:outputText value="#{registrationBean.currentEnrollment.course.name}" /></span>
+                </div>
+                <div class="summary-row">
+                    <span>Student:</span>
+                    <span><h:outputText value="#{registrationBean.currentEnrollment.student.name}" /></span>
+                </div>
+                <div class="summary-row">
+                    <span>Email:</span>
+                    <span><h:outputText value="#{registrationBean.currentEnrollment.student.email}" /></span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total Amount:</span>
+                    <span>
+                        <h:outputText value="#{registrationBean.currentEnrollment.course.fee}">
+                            <f:convertNumber type="currency" currencySymbol="$" />
+                        </h:outputText>
+                    </span>
+                </div>
+            </div>
+        </h:panelGroup>
+
+        <h:form>
+            <h:messages globalOnly="true" styleClass="error"/>
+
+            <h3>Credit Card Information</h3>
+
+            <div class="form-group">
+                <label for="cardHolder">Card Holder Name *</label>
+                <h:inputText id="cardHolder"
+                             value="#{paymentBean.cardHolderName}"
+                             required="true"
+                             requiredMessage="Card holder name is required"/>
+                <h:message for="cardHolder" styleClass="error"/>
+            </div>
+
+            <div class="form-group">
+                <label for="cardNumber">Card Number *</label>
+                <h:inputText id="cardNumber"
+                             value="#{paymentBean.cardNumber}"
+                             required="true"
+                             requiredMessage="Card number is required"
+                             maxlength="16"/>
+                <h:message for="cardNumber" styleClass="error"/>
+            </div>
+
+            <div class="card-row">
+                <div class="form-group">
+                    <label for="expiry">Expiry Date (MM/YY) *</label>
+                    <h:inputText id="expiry"
+                                 value="#{paymentBean.expiryDate}"
+                                 required="true"
+                                 requiredMessage="Expiry date is required"
+                                 maxlength="5"/>
+                    <h:message for="expiry" styleClass="error"/>
+                </div>
+
+                <div class="form-group">
+                    <label for="cvv">CVV *</label>
+                    <h:inputText id="cvv"
+                                 value="#{paymentBean.cvv}"
+                                 required="true"
+                                 requiredMessage="CVV is required"
+                                 maxlength="3"/>
+                    <h:message for="cvv" styleClass="error"/>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <h:commandButton value="Cancel Enrollment"
+                                 action="#{paymentBean.cancelPayment()}"
+                                 immediate="true"
+                                 styleClass="cancel-btn"
+                                 onclick="return confirm('Are you sure you want to cancel this enrollment?');"/>
+
+                <h:commandButton value="Pay Now"
+                                 action="#{paymentBean.processPayment()}"
+                                 styleClass="pay-btn"/>
+            </div>
+        </h:form>
+    </div>
+</h:body>
+</html>

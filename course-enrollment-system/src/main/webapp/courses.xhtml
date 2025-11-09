@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+<h:head>
+    <title>Available Courses</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
+        h1 { color: #333; text-align: center; }
+        .course-container { max-width: 1200px; margin: 0 auto; }
+        .course-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .course-header { display: flex; justify-content: space-between; align-items: center; }
+        .course-title { font-size: 24px; color: #2c3e50; margin: 0; }
+        .course-fee { font-size: 20px; color: #27ae60; font-weight: bold; }
+        .course-info { margin: 10px 0; color: #666; }
+        .seats-available { color: #e74c3c; font-weight: bold; }
+        .enroll-btn {
+            background-color: #3498db;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        .enroll-btn:hover { background-color: #2980b9; }
+        .enroll-btn:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+    </style>
+</h:head>
+<h:body>
+    <div class="course-container">
+        <h1>Available Courses</h1>
+
+        <h:messages globalOnly="true" style="color: red;"/>
+
+        <h:form>
+            <h:dataTable value="#{courseBean.courses}" var="course" styleClass="course-table">
+                <h:column>
+                    <div class="course-card">
+                        <div class="course-header">
+                            <h2 class="course-title"><h:outputText value="#{course.name}" /></h2>
+                            <span class="course-fee">
+                                <h:outputText value="#{course.fee}">
+                                    <f:convertNumber type="currency" currencySymbol="$" />
+                                </h:outputText>
+                            </span>
+                        </div>
+
+                        <p class="course-info">
+                            <strong>Instructor:</strong> <h:outputText value="#{course.instructor}" />
+                        </p>
+
+                        <p class="course-info">
+                            <strong>Description:</strong> <h:outputText value="#{course.description}" />
+                        </p>
+
+                        <p class="course-info">
+                            <strong>Start Date:</strong>
+                            <h:outputText value="#{course.startDate}">
+                                <f:convertDateTime pattern="MM/dd/yyyy" />
+                            </h:outputText>
+                        </p>
+
+                        <p class="course-info">
+                            <span class="seats-available">
+                                <h:outputText value="#{course.availableSeats}"/> seats available
+                            </span>
+                        </p>
+
+                        <h:commandButton value="Enroll Now"
+                                         action="#{courseBean.selectCourse()}"
+                                         styleClass="enroll-btn"
+                                         disabled="#{course.availableSeats le 0}">
+                            <f:setPropertyActionListener target="#{courseBean.selectedCourse}" value="#{course}" />
+                        </h:commandButton>
+                    </div>
+                </h:column>
+            </h:dataTable>
+        </h:form>
+    </div>
+</h:body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+<h:head>
+    <title>Student Registration</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
+        h1 { color: #333; text-align: center; }
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .course-summary {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .form-group { margin-bottom: 20px; }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+        input[type="text"], input[type="email"], input[type="password"], input[type="tel"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .error { color: #e74c3c; font-size: 14px; margin-top: 5px; display: block; }
+        .button-group { display: flex; gap: 10px; margin-top: 30px; }
+        .submit-btn, .cancel-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .submit-btn {
+            background-color: #27ae60;
+            color: white;
+        }
+        .submit-btn:hover { background-color: #229954; }
+        .cancel-btn {
+            background-color: #95a5a6;
+            color: white;
+        }
+        .cancel-btn:hover { background-color: #7f8c8d; }
+    </style>
+</h:head>
+<h:body>
+    <div class="form-container">
+        <h1>Student Registration</h1>
+
+        <h:panelGroup rendered="#{courseBean.selectedCourse != null}">
+            <div class="course-summary">
+                <h3>Selected Course: <h:outputText value="#{courseBean.selectedCourse.name}" /></h3>
+                <p><strong>Instructor:</strong> <h:outputText value="#{courseBean.selectedCourse.instructor}" /></p>
+                <p><strong>Fee:</strong>
+                    <h:outputText value="#{courseBean.selectedCourse.fee}">
+                        <f:convertNumber type="currency" currencySymbol="$" />
+                    </h:outputText>
+                </p>
+            </div>
+        </h:panelGroup>
+
+        <h:form>
+            <h:messages globalOnly="true" styleClass="error"/>
+
+            <div class="form-group">
+                <label for="name">Full Name *</label>
+                <h:inputText id="name"
+                             value="#{registrationBean.student.name}"
+                             required="true"
+                             requiredMessage="Name is required"
+                             styleClass="form-control"/>
+                <h:message for="name" styleClass="error"/>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email *</label>
+                <h:inputText id="email"
+                             value="#{registrationBean.student.email}"
+                             required="true"
+                             requiredMessage="Email is required"
+                             styleClass="form-control">
+                    <f:validator validatorId="emailValidator"/>
+                </h:inputText>
+                <h:message for="email" styleClass="error"/>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password *</label>
+                <h:inputSecret id="password"
+                               value="#{registrationBean.student.password}"
+                               required="true"
+                               requiredMessage="Password is required"
+                               styleClass="form-control">
+                    <f:validator validatorId="passwordValidator"/>
+                </h:inputSecret>
+                <h:message for="password" styleClass="error"/>
+                <small style="color: #666;">Must be 8+ characters with a digit, letter, and special character</small>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <h:inputText id="phone"
+                             value="#{registrationBean.student.phone}"
+                             styleClass="form-control"/>
+                <h:message for="phone" styleClass="error"/>
+            </div>
+
+            <div class="button-group">
+                <h:commandButton value="Cancel"
+                                 action="#{registrationBean.cancel()}"
+                                 immediate="true"
+                                 styleClass="cancel-btn"/>
+
+                <h:commandButton value="Proceed to Payment"
+                                 action="#{registrationBean.register()}"
+                                 styleClass="submit-btn"/>
+            </div>
+        </h:form>
+    </div>
+</h:body>
+</html>
